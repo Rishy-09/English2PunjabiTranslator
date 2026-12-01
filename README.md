@@ -1,190 +1,276 @@
-# English-to-Punjabi Neural Machine Translator (V2)
+# English → Punjabi Transformer from Scratch
 
-![Python](https://img.shields.io/badge/Python-3.x-blue?logo=python)
-![PyTorch](https://img.shields.io/badge/PyTorch-Transformer-EE4C2C?logo=pytorch)
-![NLP](https://img.shields.io/badge/Task-Neural%20Machine%20Translation-purple)
-![License](https://img.shields.io/badge/License-MIT-green)
+[![Python](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://python.org)
+[![PyTorch](https://img.shields.io/badge/PyTorch-Transformer-EE4C2C.svg)](https://pytorch.org)
+[![CI](https://github.com/Rishy-09/English2PunjabiTranslator/actions/workflows/ci.yml/badge.svg)](https://github.com/Rishy-09/English2PunjabiTranslator/actions/workflows/ci.yml)
+[![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-A character-level Transformer model built from scratch in PyTorch to translate English to Punjabi. This project implements the architecture proposed in the paper *"Attention Is All You Need"* (Vaswani et al.), adapted to handle the specific linguistic challenges of the Punjabi language.
+A character-level encoder-decoder **Transformer implemented from scratch in PyTorch** for experimental English-to-Punjabi machine translation.
 
-![licensed-image](https://github.com/user-attachments/assets/6f1bb856-d1c9-4e92-bfe2-79554ccd2d0a)
+The project implements positional encoding, multi-head self-attention, encoder-decoder cross-attention, feed-forward networks, residual connections, layer normalization, masking, and autoregressive decoding without relying on `torch.nn.Transformer`.
 
-## Quick Start
+> This is an educational/research prototype, not a production-quality translation system.
 
-### 1. Clone the Repository
+## Published Model
+
+The flagship 6-layer checkpoint is published as a Kaggle Model:
+
+**English → Punjabi Transformer from Scratch**
+
+**DOI:** https://doi.org/10.34740/kaggle/m/797621
+
+Published checkpoint:
+
+```text
+translator_engtopuj_epoch_2.pth
+```
+
+Verified architecture:
+
+| Component               |           Value |
+| ----------------------- | --------------: |
+| Trainable parameters    |      44,338,820 |
+| Encoder layers          |               6 |
+| Decoder layers          |               6 |
+| Model dimension         |             512 |
+| Attention heads         |               8 |
+| FFN dimension           |           2,048 |
+| Maximum sequence length |             200 |
+| English vocabulary      |  127 characters |
+| Punjabi vocabulary      |  132 characters |
+| Representation          | Character-level |
+| Framework               |         PyTorch |
+
+The serialized state dictionary contains 44,543,620 tensor elements because it also stores 204,800 non-trainable positional-encoding buffer elements.
+
+## Architecture
+
+The model follows the encoder-decoder Transformer design introduced in _Attention Is All You Need_.
+
+### Encoder
+
+Each encoder layer contains:
+
+- multi-head self-attention
+- residual connections
+- layer normalization
+- position-wise feed-forward network
+- dropout
+
+### Decoder
+
+Each decoder layer contains:
+
+- masked multi-head self-attention
+- encoder-decoder cross-attention
+- residual connections
+- layer normalization
+- position-wise feed-forward network
+- dropout
+
+Sinusoidal positional encodings provide sequence-position information.
+
+## Training Data
+
+The documented experiment combines approximately **150,000 English-Punjabi sentence pairs**:
+
+- **OPUS-100 (en-pa):** 107,296 pairs
+- **Samanantar (Punjabi):** 42,704 additional pairs
+
+The mixture was intended to expose the model to both conversational and more formal parallel text.
+
+The project does not redistribute these source corpora.
+
+## Checkpoints
+
+Two historical architectures are preserved in the repository.
+
+### Flagship 6-layer model
+
+```text
+translator_engtopuj_epoch_2.pth
+```
+
+- 6 encoder layers
+- 6 decoder layers
+- 44,338,820 trainable parameters
+- published as the canonical Kaggle Model
+- represents the epoch-2 experimental checkpoint
+
+### Historical 3-layer model
+
+```text
+translator_model.pth
+```
+
+- 3 encoder layers
+- 3 decoder layers
+- 22M-scale architecture
+- retained as an earlier experimental artifact
+
+The smaller model is historical and is not the canonical published model.
+
+## Qualitative Results
+
+The epoch-2 checkpoint can generate Punjabi-script sequences and demonstrates partial learning of vocabulary and sentence structure.
+
+Examples from the published inference notebook include:
+
+| English              | Model output                   |
+| -------------------- | ------------------------------ |
+| `Hello world`        | `ਹੈਲੋ ਸਿਰਲੇਖ`                  |
+| `He is playing`      | `ਉਹ ਚਲ ਰਿਹਾ ਹੈ`                |
+| `What is your name?` | `ਤੁਹਾਡੀ ਨਾਮ ਕੀ ਹੈ?`            |
+| `I have 100 rupees`  | `ਮੈਂ 100 ਰੁਪਏ ਦੀ ਮਦਦ ਕੀਤੀ ਹਾਂ` |
+
+These examples should **not** be interpreted as an accuracy benchmark. Some outputs are plausible while others lose semantic meaning or hallucinate unrelated phrases.
+
+No held-out BLEU, chrF, COMET, or human-evaluation score was recorded for this early experiment.
+
+## Repository Structure
+
+```text
+English2PunjabiTranslator/
+├── translator/
+│   ├── __init__.py
+│   ├── model.py
+│   ├── english_vocab.json
+│   └── punjabi_vocab.json
+│
+├── notebooks/
+│   └── training_experiment.ipynb
+│
+├── tests/
+│   └── test_model.py
+│
+├── Translator_model_weights/
+│   └── translator_model.pth
+│
+├── .github/
+│   └── workflows/
+│       └── ci.yml
+│
+├── pyproject.toml
+├── requirements.txt
+├── CITATION.cff
+├── LICENSE
+└── README.md
+```
+
+## Installation
+
+Clone the repository:
 
 ```bash
 git clone https://github.com/Rishy-09/English2PunjabiTranslator.git
 cd English2PunjabiTranslator
 ```
 
-### 2. Install Dependencies
+For the core model:
 
 ```bash
-pip install -r requirements.txt
+pip install -e .
 ```
 
-### 3. Project Files
-
-- `Transformer-trainer-translator.ipynb` — complete training and inference notebook
-- `my-transformer-scripts/Transformer.py` — Transformer model implementation
-- `my-transformer-scripts/english_vocab.json` — English character vocabulary
-- `my-transformer-scripts/punjabi_vocab.json` — Punjabi character vocabulary
-- `Translator_model_weights/` — trained model checkpoints
-
-### 4. Run the Translator
-
-Open `Transformer-trainer-translator.ipynb` in **Jupyter Notebook, Google Colab, or Kaggle** and run the inference cells using the provided model weights.
-
-The original development notebook is also available on Kaggle:
-
-[View the notebook on Kaggle](https://www.kaggle.com/code/namanchanana/04-transformer-trainer-translator)
-
-> **Note:** This project was primarily developed and trained in the Kaggle environment. Depending on your local setup, paths to datasets and model checkpoints may need to be adjusted.
-
-## 📜 Project Evolution: The Story
-
-This repository hosts **Version 2** of the translator. To understand why this version exists, we must look at where we started.
-
-### Version 0: "The Bureaucrat" (Previous Iteration)
-
-  * **The Setup:** A 3-layer Transformer trained exclusively on the **Samanantar** dataset (Government reports).
-  * **The Result:** The model had excellent spelling but a severe personality bias. It "thought" like a government officer.
-      * *Input:* "I eat an apple."
-      * *Translation:* "I receive/obtain this." (Because government data talks about receiving grants, not eating fruit).
-  * **The Verdict:** Intelligent, but too formal and sheltered.
-
-### Version 2: "The Hybrid" (Current Code)
-
-  * **The Fix:** We built a **Data Mixer** pipeline. We combine **Opus-100** (Casual/Conversational data) with **Samanantar** (Formal data) to balance the model's vocabulary.
-  * **The Upgrade:**
-      * **Deeper Network:** Increased from 3 layers to **6 Layers**.
-      * **Better Training:** Added Learning Rate Schedulers (`ReduceLROnPlateau`) and Checkpoint Resuming.
-      * **Result:** A more robust model capable of handling sentence structures better, moving away from purely bureaucratic translations.
-
------
-
-## 🏗️ Technical Architecture
-
-This is not a fine-tuned BERT/GPT model; it is a **Transformer trained from scratch**.
-
-| Hyperparameter | Value | Description |
-| :--- | :--- | :--- |
-| **d\_model** | 512 | Size of the vector representing each character. |
-| **Heads** | 8 | Number of parallel attention heads. |
-| **Layers** | 6 | Stacked Encoder and Decoder layers (increased from 3). |
-| **Max Sequence** | 200 | Maximum length of a sentence. |
-| **Tokenizer** | Character-Level | Custom JSON vocabularies mapping chars to integers. |
-
-### Key Components
-
-#### 1\. The Data Pipeline (The "Mixer")
-
-Unlike standard loaders, this custom `DataLoader` performs a specific mix to cure dataset bias:
-
-1.  **Loads Casual Data:** Fetches \~100k sentences from `Helsinki-NLP/opus-100`.
-2.  **Fills Gaps:** Fills the remaining capacity with formal data from `ai4bharat/samanantar`.
-3.  **Shuffles:** Ensures the model doesn't learn "Casual" first and "Formal" last.
-
-#### 2\. Masking Strategy
-
-The Transformer relies on masks to handle variable sentence lengths and prevent "cheating" during training.
-
-  * **Padding Mask:** Ignores the `<PAD>` tokens so they don't influence attention scores.
-  * **Look-Ahead Mask:** A triangular matrix used in the Decoder. It ensures that when predicting character \#4, the model can only see characters \#1, \#2, and \#3.
-
------
-
-## 🚀 Setup and Usage
-
-### Prerequisites
-
-  * Python 3.8+
-  * PyTorch (CUDA recommended)
-  * HuggingFace `datasets` library
-
-<!-- end list -->
+For development:
 
 ```bash
-pip install torch datasets numpy
+pip install -e ".[dev]"
 ```
 
-### File Structure
+For training dependencies:
 
-Ensure your directory looks like this:
-
-```
-/project-root
-│
-├── Transformer-trainer-translator.ipynb          # The main V2 training script (provided in this repo)
-├── my-transformer-scripts/
-|          ├──  Transformer.py   # Contains the Transformer class, Encoder, Decoder blocks
-|          |──  english_vocab.json
-|          |──  punjabi_vocab.json
-├── Translator_model_weights/
-│   ├── translator_model.pth
-│   └── translator_engtopuj_epoch_2.pth
-└── README.md
+```bash
+pip install -e ".[training]"
 ```
 
-### Training
-
-To start training the model (or resume from a checkpoint):
+## Using the Model
 
 ```python
-# In your Python environment or Notebook
-Transformer-trainer-translator.ipynb run every block
+from translator import Transformer
+
+model = Transformer(
+    d_model=512,
+    ffn_hidden=2048,
+    num_heads=8,
+    drop_prob=0.1,
+    num_layers=6,
+    max_sequence_length=200,
+    english_vocab_size=127,
+    punjabi_vocab_size=132,
+)
 ```
 
-*Note: The script is configured to look for a checkpoint (`translator_engtopuj_epoch_X.pth`). If found, it automatically resumes training. If not, it starts from scratch.*
-
-### Inference (Translation)
-
-To use the model to translate text:
+Load the published state dictionary:
 
 ```python
-# Load your model and dataset first, then:
-sentence = "How are you?"
-prediction = translate(sentence, model, train_dataset)
-print(f"English: {sentence}")
-print(f"Punjabi: {prediction}")
+import torch
+
+# Download the published checkpoint from:
+# https://doi.org/10.34740/kaggle/m/797621
+
+state = torch.load(
+    "/path/to/translator_engtopuj_epoch_2.pth",
+    map_location="cpu",
+    weights_only=True,
+)
+
+model.load_state_dict(state, strict=True)
+model.eval()
 ```
 
------
+Exact text inference additionally requires the provided English/Punjabi vocabularies, attention masks, and autoregressive decoding procedure.
 
-## 📊 Performance & Observations
+See the published Kaggle notebook for the complete inference workflow.
 
-**Training Metrics (Epoch 10/30):**
+## Published Notebook
 
-  * **Loss:** \~1.26
-  * **Convergence:** Steady decrease in loss, indicating the model is learning character relationships and grammar rules.
+**Transformer from Scratch: English → Punjabi**
 
-**Qualitative Results (V2):**
-The V2 model shows significant improvement in grammar structure (Subject-Object-Verb order) compared to V0.
+The public Kaggle notebook:
 
-| English Input | V2 Prediction (Punjabi) | Analysis |
-| :--- | :--- | :--- |
-| *He is playing* | ਉਹ ਚਲ ਰਿਹਾ ਹੈ | **Good.** Correctly identifies subject and action. |
-| *My name is Rahul* | ਮੇਰੇ ਨਾਂ ਹਾਈ ਰਾਹੁਲ | **Passable.** Transliterates "Rahul" correctly. |
-| *Good morning* | ਗੂ ਦੇ ਮਾਪਿਆਂ ਦੀ ਜਾਂਚ ਕਰੋ | **Hallucination.** (Still struggles with idioms). |
+- reconstructs the exact 6-layer architecture
+- audits the checkpoint
+- verifies the parameter count
+- strict-loads the state dictionary
+- performs character-level autoregressive inference
+- documents real qualitative outputs and limitations
+- requires no retraining
 
-*Current Limitation:* While the architecture is strong, the model requires more epochs (30+) to fully converge and reduce hallucinations on idiomatic phrases like "Good Morning".
+Model DOI:
 
------
+https://doi.org/10.34740/kaggle/m/797621
 
-## 🔮 Future Improvements
+## Limitations
 
-1.  **Word-Level Tokenization:** Switching from Character-level to Sub-word (BPE) tokenization would significantly improve semantic understanding.
-2.  **Beam Search:** Implementing Beam Search decoding instead of Greedy decoding (argmax) for smoother sentence generation.
-3.  **More Data:** Increasing the casual dataset size to further dilute the formal bias.
+- The flagship artifact is an early two-epoch checkpoint.
+- No held-out automatic translation metric was recorded.
+- Character-level decoding is computationally inefficient.
+- Semantic fidelity is inconsistent.
+- The mixed training corpus introduces domain bias.
+- Inference currently uses greedy decoding.
+- The project is an educational/research prototype.
 
------
+## Future Work
 
-## 🤝 Contributing
+Potential improvements include:
 
-Feel free to fork this repository and submit pull requests. Specifically looking for contributions in **Beam Search implementation** or **BPE Tokenizer integration**.
+- explicit train/validation/test splits
+- BLEU and chrF evaluation
+- human translation assessment
+- SentencePiece/BPE tokenization
+- longer monitored training
+- beam-search decoding
+- comparison with pretrained multilingual translation systems
 
------
+## References
 
-**Author:** Naman
-**License:** MIT
+- Vaswani et al., _Attention Is All You Need_
+- OPUS-100
+- Samanantar: _The Largest Publicly Available Parallel Corpora Collection for 11 Indic Languages_
+
+## License
+
+Code in this repository is released under the **MIT License**.
+
+External datasets and third-party resources remain subject to their respective licenses and terms.
