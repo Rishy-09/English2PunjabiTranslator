@@ -1,17 +1,32 @@
 cff-version: 1.2.0
-message: "If you use this project in your work, please cite it as below."
+message: "If you use this project or its published model, please cite the software and relevant Kaggle model."
+
+title: "English-to-Punjabi Transformer from Scratch"
+type: software
+
 authors:
   - family-names: "Chanana"
     given-names: "Naman"
-title: "English-to-Punjabi Neural Machine Translator"
-version: 2.0
+
+abstract: "A character-level encoder-decoder Transformer implemented from scratch in PyTorch for experimental English-to-Punjabi machine translation."
+
 date-released: 2026-11-19
+
 url: "https://github.com/Rishy-09/English2PunjabiTranslator"
 repository-code: "https://github.com/Rishy-09/English2PunjabiTranslator"
+
 license: MIT
+
 keywords:
   - neural machine translation
   - transformer
   - PyTorch
   - Punjabi
+  - character-level modeling
   - natural language processing
+
+references:
+  - type: model
+    title: "English → Punjabi Transformer from Scratch"
+    doi: "10.34740/kaggle/m/797621"
+    url: "https://www.kaggle.com/models/namanchanana/english-punjabi-transformer-from-scratch"

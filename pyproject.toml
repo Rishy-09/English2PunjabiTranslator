@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "english-punjabi-transformer"
+version = "1.0.0"
+description = "Character-level English-to-Punjabi Transformer implemented from scratch in PyTorch."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+
+dependencies = [
+    "torch",
+    "numpy"
+]
+
+[project.optional-dependencies]
+training = [
+    "datasets"
+]
+
+dev = [
+    "pytest"
+]
+
+[project.urls]
+Repository = "https://github.com/Rishy-09/English2PunjabiTranslator"
+Model = "https://doi.org/10.34740/kaggle/m/797621"
+
+[tool.setuptools.packages.find]
+include = ["translator*"]
+
+[tool.setuptools.package-data]
+translator = ["*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
